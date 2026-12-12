@@ -1,0 +1,47 @@
+{
+  "$schema": "./catalog.schema.json",
+  "version": 1,
+  "missions": [
+    {
+      "id": "dead-hatchback", "title": "Dead hatchback", "kind": "roadside-tow",
+      "vehicleId": "compact-hatchback", "pickupId": "east-shoulder", "dropoffId": "depot-bay", "reward": 160
+    },
+    {
+      "id": "stranded-suv", "title": "Stranded SUV", "kind": "roadside-tow", "preview": "peril",
+      "vehicleId": "utility-suv", "pickupId": "north-shoulder", "dropoffId": "depot-bay", "reward": 280
+    }
+  ],
+  "vehicles": [
+    { "id": "compact-hatchback", "name": "Compact hatchback", "massKg": 1100, "frontHookM": 1.4, "halfLengthM": 1.9, "halfWidthM": 0.86 },
+    { "id": "utility-suv", "name": "SUV", "massKg": 1850, "frontHookM": 1.65, "halfLengthM": 2.15, "halfWidthM": 0.95 }
+  ],
+  "trucks": [
+    {
+      "id": "yard-wrecker", "name": "Yard Wrecker", "price": 0,
+      "description": "Basic manual wheel lift, crossbar and L-arms, wheel straps, safety chains, and amber beacon. The shop's starting rig.",
+      "hookReachM": 1.65, "hookAngleDeg": 29, "towPull": 1, "towBrake": 1
+    },
+    {
+      "id": "self-loader", "name": "Integrated Self-Loader", "price": 320,
+      "description": "An integrated wheel lift with folding arms. Hooks up from farther away and at a wider angle.",
+      "hookReachM": 2.15, "hookAngleDeg": 43, "towPull": 1.06, "towBrake": 1
+    },
+    {
+      "id": "recovery-wrecker", "name": "Recovery Wrecker", "price": 520,
+      "description": "A conventional service body and separate lift. Strongest pull and braking in the fleet when towing.",
+      "hookReachM": 1.85, "hookAngleDeg": 34, "towPull": 1.29, "towBrake": 1.22
+    }
+  ],
+  "components": [
+    {
+      "id": "centering-crossbar", "name": "Self-centering crossbar", "price": 90,
+      "description": "Gives every rig a little more room and angle for a clean hookup.",
+      "effect": { "hookReachM": 0.35, "hookAngleDeg": 8 }
+    },
+    {
+      "id": "tow-brakes", "name": "Tow-duty brake kit", "price": 140,
+      "description": "Shortens loaded stops on every rig in your fleet.",
+      "effect": { "towBrake": 0.24 }
+    }
+  ]
+}

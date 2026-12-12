@@ -1,0 +1,150 @@
+.touch-drive, .rotate-hint { display: none; }
+.performance-option { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; margin-top: 0.6rem; }
+#show-fps { width: 20px; height: 20px; accent-color: var(--gold); }
+#fps { color: #87e6c6; font: 650 0.8rem ui-monospace, monospace; }
+
+@media (any-pointer: coarse) {
+  body { overflow: hidden; overscroll-behavior: none; }
+  #game {
+    --edge: clamp(16px, 2.5vw, 34px);
+    --left: max(var(--edge), env(safe-area-inset-left));
+    --right: max(var(--edge), env(safe-area-inset-right));
+    --top: max(var(--edge), env(safe-area-inset-top));
+    --bottom: calc(var(--edge) + env(safe-area-inset-bottom));
+    --pad: clamp(80px, 9vw, 110px);
+    --gap: 10px;
+    height: 100dvh;
+    padding: var(--top) var(--right) var(--bottom) var(--left);
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #scene, .touch-drive button { touch-action: none; }
+  button { touch-action: manipulation; }
+  #game kbd, #game .help > span, #game #interaction-action:disabled { display: none; }
+  #game .masthead { align-items: center; }
+  #game .header-actions { max-width: none; }
+  #game .service-buttons button, .views button, #game .dialog-close,
+  #game .dialog-actions button, #game .catalog-card button, #game .incoming-actions button,
+  #game .drill-actions button, #game select { min-height: 44px; }
+  #game select { font-size: 16px; }
+  #game .dispatch-dialog {
+    max-width: calc(100% - 2 * max(var(--left), var(--right)));
+    max-height: calc(100dvh - 2 * max(var(--top), var(--bottom)));
+    overscroll-behavior: contain;
+  }
+  #game .mission-hud, #game .dispatch-incoming, .navigator {
+    top: calc(var(--top) + 70px);
+    max-height: calc(100dvh - var(--top) - var(--bottom) - var(--pad) * 1.6 - 92px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  #game .mission-hud, #game .dispatch-incoming {
+    left: var(--left);
+    transform: none;
+    width: min(440px, 53vw);
+  }
+  #game .incoming-actions { flex-direction: column; gap: 6px; }
+  .navigator { position: absolute; right: var(--right); width: clamp(164px, 20vw, 245px); }
+  #map { height: auto; aspect-ratio: 1.6; }
+  .dashboard {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding-bottom: var(--bottom);
+    gap: 8px;
+  }
+  .telemetry { min-width: 0; display: grid; grid-template-columns: auto auto; align-items: center; gap: 2px 14px; padding: 8px 14px; }
+  .telemetry .eyebrow { display: none; }
+  .speed { grid-row: 1 / 3; margin: 0; }
+  #speed { font-size: 2rem; }
+  #game .campaign-readout { grid-column: 2; padding: 0; margin: 0; border: 0; }
+  #campaign-status { display: none; }
+  #fps { grid-column: 1; grid-row: 3; }
+  .help { order: -1; padding: 0; gap: 8px; background: none; border: none; }
+  #game .help button {
+    pointer-events: auto;
+    min-height: 46px;
+    padding: 0 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 0.95rem;
+    font-weight: 650;
+    background: var(--panel);
+  }
+  #game #interaction-action { background: var(--gold); color: #25251a; }
+  .touch-drive {
+    display: flex;
+    position: absolute;
+    bottom: var(--bottom);
+    left: var(--left);
+    right: var(--right);
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+  }
+  .steering, .pedals { display: grid; grid-template-columns: repeat(2, var(--pad)); gap: var(--gap); }
+  .touch-drive button {
+    pointer-events: auto;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid #ffffff60;
+    border-radius: 20px;
+    background: #11261fcd;
+    box-shadow: inset 0 2px #ffffff15, 0 4px 12px #06191344;
+    font-weight: 700;
+    color: var(--gold);
+  }
+  .steering button { height: calc(var(--pad) * 1.12); }
+  .steering svg { width: 42%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .pedals { grid-template-rows: repeat(2, max(44px, var(--pad) * 0.7)); }
+  [data-drive='KeyW'] { grid-area: 1 / 2 / 3 / 3; }
+  .pedals [data-drive='KeyW'] { color: #a3f6cd; border-color: #8be8bc; background: #124130e6; }
+  .pedals [data-drive='Space'] { color: #ffbea6; border-color: #f9aa8c; }
+  .touch-drive button.held { background: var(--gold); color: #14221d; transform: translateY(2px); }
+}
+
+/* Short screens leave the middle clear for the truck and the two thumb zones. */
+@media (any-pointer: coarse) and (max-height: 540px), (any-pointer: coarse) and (max-width: 700px) {
+  #game { --edge: 8px; --pad: clamp(60px, 9vw, 76px); --gap: 6px; }
+  #game .brand, #game .map-header, #game .incoming-copy > p, #game .mission-heading,
+  #game #mission-interaction, #game .free-options .eyebrow { display: none; }
+  #game .header-actions { width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 4px; }
+  #game .service-buttons button, .views button { padding: 0 9px; font-size: 0.8rem; }
+  .views { padding: 0; }
+  #game .dispatch-incoming, #game .mission-hud, .navigator, .telemetry { top: calc(var(--top) + 52px); }
+  #game .dispatch-incoming, #game .mission-hud {
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(380px, calc(100% - 2 * max(var(--left), var(--right)) - 226px));
+    max-height: calc(100dvh - var(--top) - var(--bottom) - 118px);
+    padding: 6px 10px;
+    gap: 6px;
+    font-size: 0.8rem;
+    align-items: center;
+  }
+  #game .incoming-copy h2 { font-size: 0.94rem; }
+  #game .incoming-actions { gap: 2px; }
+  #game .incoming-actions button { padding: 4px 8px; }
+  #game .call-reward { font-size: 0.68rem; }
+  #game .activity-heading, #game .free-options { margin-bottom: 3px; }
+  #game .free-options select { margin-top: 0; }
+  #game .mission-interaction, #game .peril-readout { margin-top: 3px; }
+  .navigator, .telemetry { width: 104px; padding: 5px; max-height: none; }
+  .navigator { left: var(--left); right: auto; }
+  #map { margin: 0; }
+  .telemetry { position: absolute; right: var(--right); display: flex; flex-direction: column; }
+  #speed { font-size: 1.4rem; }
+  .surface { font-size: 0.62rem; }
+  #game .help button { padding: 0 10px; font-size: 0.82rem; }
+  .touch-drive button { font-size: 0.82rem; border-radius: 14px; }
+}
+@media (any-pointer: coarse) and (orientation: portrait) and (max-width: 600px) {
+  .rotate-hint { display: grid; position: absolute; inset: 0; place-items: center; background: #14241e; color: var(--gold); z-index: 3; }
+}

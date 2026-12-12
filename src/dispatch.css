@@ -1,0 +1,318 @@
+#game .header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+#game .service-buttons { display: flex; gap: 0.3rem; }
+#game .service-buttons button,
+#game .incoming-actions button,
+#game .dialog-actions button,
+#game .catalog-card button,
+#game .dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: #f5f3e6;
+  background: #14241eed;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+#game .service-buttons button:hover:not(:disabled),
+#game .incoming-actions button:hover,
+#game .dialog-actions button:hover:not(:disabled),
+#game .catalog-card button:hover:not(:disabled),
+#game .dialog-close:hover { border-color: var(--gold); color: var(--gold); }
+#game .service-buttons button:disabled,
+#game .catalog-card button:disabled { cursor: not-allowed; opacity: 0.62; }
+#game .service-buttons button:focus-visible,
+#game .incoming-actions button:focus-visible,
+#game .dialog-actions button:focus-visible,
+#game .catalog-card button:focus-visible,
+#game .dialog-close:focus-visible,
+#game #interaction-action:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+#game .service-buttons kbd,
+#game .incoming-actions kbd { color: var(--gold); }
+#game .service-buttons [hidden], #game .help [hidden] { display: none; }
+#game #modes-open { color: var(--gold); border-color: #ffd28a85; }
+#game #modes-dialog { width: min(36rem, calc(100% - 1.5rem)); }
+.mode-list { display: grid; gap: 0.7rem; margin: 1.4rem 0 1rem; }
+.mode-list button {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #ffffff05;
+  text-align: left;
+  color: var(--soft);
+  font-size: 0.87rem;
+}
+.mode-list svg {
+  flex: none;
+  width: 2rem;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.mode-list strong { display: block; color: #f5f3e6; font-size: 1.08rem; margin-bottom: 0.15rem; }
+.mode-list button[aria-pressed='true'] { background: #ffd28a12; border-color: #ffd28a80; }
+.mode-list button[aria-pressed='true'] strong::after {
+  content: 'PLAYING';
+  margin-left: 0.7rem;
+  font: 650 0.65rem ui-monospace, monospace;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+.mode-list button:hover { border-color: var(--gold); background: #ffd28a1a; }
+.mode-note { font-size: 0.8rem; color: var(--soft); }
+.activity-heading, .drill-actions:not([hidden]) { display: flex; align-items: center; gap: 0.65rem; }
+.activity-heading, .free-options { margin-bottom: 0.65rem; color: var(--gold); }
+.mission-hud select, .drill-actions button {
+  background: #20372d;
+  color: #f5f3e6;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 650;
+  padding: 0.45rem;
+  min-width: 0;
+  width: 100%;
+}
+.mission-hud select:focus-visible { outline: 2px solid var(--gold); }
+.drill-actions { margin-top: 0.8rem; }
+#drill-next { background: var(--gold); color: #25251a; }
+#practice-hud, #free-hud { font-size: 0.87rem; }
+.free-options { display: grid; grid-template-columns: 1.2fr 1fr; gap: 0.6rem; }
+.free-options label { min-width: 0; }
+.free-options select { margin-top: 0.3rem; }
+#free-guidance { color: var(--soft); }
+
+#game .dispatch-incoming {
+  position: absolute;
+  z-index: 2;
+  top: clamp(6.4rem, 12vh, 8rem);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  width: min(38rem, calc(100% - 2rem));
+  padding: 1rem 1.1rem;
+  transform: translateX(-50%);
+  border: 1px solid #ffd28a99;
+  border-radius: 14px;
+  background: #14241ef5;
+  box-shadow: 0 14px 38px #07100db8;
+}
+#game .dispatch-incoming[hidden], #game .mission-hud[hidden] { display: none; }
+#game .incoming-copy { min-width: 0; }
+#game .incoming-copy .eyebrow { color: var(--gold); }
+#game .incoming-copy h2 { margin: 0.2rem 0; font-size: 1.2rem; line-height: 1.2; }
+#game .incoming-copy > p:last-child { color: var(--soft); font-size: 0.88rem; }
+#game .incoming-actions { display: flex; flex: none; align-items: center; gap: 0.7rem; }
+#game .call-reward { color: var(--gold); font: 700 0.76rem/1.2 ui-monospace, monospace; white-space: nowrap; }
+#game .incoming-actions button { background: var(--gold); border-color: var(--gold); color: #25251a; white-space: nowrap; }
+#game .incoming-actions button:hover { background: #ffe0aa; color: #25251a; }
+#game .incoming-actions kbd { color: #343421; border-color: #34342160; }
+
+#game .mission-hud {
+  position: absolute;
+  z-index: 1;
+  top: clamp(6.4rem, 12vh, 8rem);
+  left: clamp(0.8rem, 3vw, 2rem);
+  width: min(27rem, calc(100% - 1.6rem));
+  border-color: #f2f8d65e;
+  background: #14241ef2;
+  box-shadow: 0 10px 28px #07100d65;
+}
+#game .mission-heading .eyebrow { color: var(--gold); }
+#game .mission-heading h2 { margin: 0.2rem 0 0.45rem; font-size: 1.05rem; line-height: 1.2; }
+#game #mission-guidance { color: #f5f3e6; font-size: 0.86rem; }
+#game .mission-interaction { margin-top: 0.45rem; color: var(--gold); font-size: 0.82rem; font-weight: 650; }
+#game .mission-reset-note { margin-top: 0.45rem; color: var(--soft); font-size: 0.72rem; }
+#game .peril-briefing { margin-top: 0.5rem; color: #f5f3e6; font-size: 0.82rem; line-height: 1.45; }
+#game .peril-readout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.25rem 0.8rem;
+  margin-top: 0.55rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line);
+  color: #f5f3e6;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+#game .peril-warning { grid-column: 1 / -1; color: #ffe0a3; font-weight: 650; }
+#game .peril-receipt { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.2rem 0.65rem; color: #f5f3e6; }
+#game .peril-readout[hidden], #game .peril-receipt[hidden] { display: none; }
+#game .peril-receipt strong { color: var(--gold); }
+#game .playtest-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(11rem, 15rem);
+  align-items: center;
+  gap: 0.55rem 0.8rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff08;
+}
+#game .playtest-section h3 { font-size: 0.95rem; }
+#game .playtest-section p { margin-top: 0.15rem; color: var(--soft); font-size: 0.75rem; }
+#game #playtest-error { grid-column: 1 / -1; color: #ffe0a3; }
+#game #playtest-error:empty { display: none; }
+#game .playtest-section label { color: #f5f3e6; font-size: 0.82rem; }
+#game #playtest-preview {
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #aeb9ae;
+  border-radius: 6px;
+  color: #f5f3e6;
+  background: #14221d;
+}
+#game #playtest-preview:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+#game #playtest-preview:disabled { opacity: 0.62; }
+#game .campaign-readout {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin-top: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.73rem;
+  font-variant-numeric: tabular-nums;
+}
+#game #campaign-status { color: var(--gold); font-weight: 650; }
+
+#game .dispatch-dialog {
+  width: min(48rem, calc(100% - 1.5rem));
+  max-width: none;
+  max-height: min(88dvh, 54rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #ffd28a80;
+  border-radius: 16px;
+  color: #f5f3e6;
+  background: #14221d;
+  box-shadow: 0 22px 70px #030805a8;
+}
+#game .dispatch-dialog::backdrop { background: #08120ed1; backdrop-filter: blur(4px); }
+#game .dialog-content { padding: clamp(1.1rem, 3vw, 1.8rem); }
+#game .dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+#game .dialog-header .eyebrow { color: var(--gold); }
+#game .dialog-header h2 { margin-top: 0.2rem; font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.12; }
+#game .dialog-close { flex: none; min-height: 2.2rem; padding: 0.35rem 0.6rem; }
+#game .dialog-close span { font-size: 1.2rem; line-height: 1; }
+#game .dialog-lead { margin-top: 1rem; color: var(--soft); }
+#game .mission-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 1.1rem 0;
+}
+#game .mission-facts > div {
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #ffffff08;
+}
+#game .mission-facts dt,
+#game .garage-wallet span { color: var(--soft); font: 650 0.66rem/1.2 ui-monospace, monospace; letter-spacing: 0.12em; }
+#game .mission-facts dd { margin: 0.35rem 0 0; color: #f5f3e6; font-weight: 650; overflow-wrap: anywhere; }
+#game #dispatch-reward { color: var(--gold); }
+#game .dialog-status { min-height: 1.4em; color: var(--gold); font-size: 0.86rem; }
+#game .dispatch-reset-note { margin-top: 0.5rem; color: var(--soft); font-size: 0.77rem; }
+#game .dialog-actions { display: flex; justify-content: flex-end; gap: 0.55rem; margin-top: 1rem; }
+#game .dialog-actions .button-primary { border-color: var(--gold); background: var(--gold); color: #25251a; }
+#game .dialog-actions .button-primary:hover:not(:disabled) { background: #ffe0aa; color: #25251a; }
+#game .dialog-actions .button-secondary { background: transparent; }
+
+#game .garage-dialog { width: min(64rem, calc(100% - 1.5rem)); }
+#game .garage-summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+#game .garage-wallet { display: flex; flex: none; align-items: baseline; gap: 0.6rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+#game .garage-wallet strong { font-size: 1.1rem; }
+#game .garage-availability { margin: 0.8rem 0; color: var(--soft); font-size: 0.82rem; }
+#game .current-rig {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 1rem;
+  margin: 1rem 0 1.35rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #ffd28a66;
+  border-radius: 10px;
+  background: #ffd28a0d;
+}
+#game .current-rig .eyebrow { color: var(--soft); }
+#game .current-rig h3 { margin-top: 0.2rem; font-size: 1rem; }
+#game #garage-installed-components { margin-top: 0.2rem; color: var(--soft); font-size: 0.85rem; }
+#game .garage-catalog { display: grid; gap: 1.4rem; }
+#game .catalog-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 0.8rem; margin-bottom: 0.55rem; }
+#game .catalog-heading h3 { font-size: 1.05rem; }
+#game .catalog-heading span { color: var(--soft); font-size: 0.76rem; }
+#game .catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 0.65rem; }
+#game .catalog-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff08;
+}
+#game .catalog-card h4 { font-size: 0.94rem; }
+#game .catalog-description { min-height: 2.6em; margin-top: 0.3rem; color: var(--soft); font-size: 0.77rem; }
+#game .catalog-price { margin-top: 0.55rem; color: var(--gold); font: 650 0.75rem/1.3 ui-monospace, monospace; }
+#game .catalog-item-status { min-height: 2.4em; margin-top: 0.25rem; color: var(--soft); font-size: 0.73rem; }
+#game .catalog-card button { width: 100%; margin-top: auto; }
+#game .catalog-card button:disabled { color: #c3ccbd; background: #ffffff0b; }
+
+@media (max-width: 820px) {
+  #game .masthead { align-items: flex-start; }
+  #game .header-actions { max-width: 58%; }
+  #game .dispatch-incoming, #game .mission-hud { top: 9rem; }
+}
+@media (max-width: 620px) {
+  #game .masthead { flex-wrap: wrap; }
+  #game .header-actions { width: 100%; max-width: none; justify-content: flex-end; gap: 0.4rem; }
+  #game .service-buttons { gap: 0.2rem; }
+  #game .service-buttons button { min-height: 2.2rem; padding: 0.35rem 0.5rem; font-size: 0.75rem; }
+  #game .service-buttons kbd { display: none; }
+  #game .dispatch-incoming { top: 10.5rem; align-items: flex-start; gap: 0.7rem; padding: 0.8rem; }
+  #game .incoming-actions { flex-direction: column; align-items: flex-end; gap: 0.45rem; }
+  #game .incoming-actions button { min-height: 2.2rem; padding: 0.35rem 0.55rem; font-size: 0.74rem; }
+  #game .call-reward { font-size: 0.66rem; }
+  #game .mission-hud { top: 10.5rem; padding: 0.65rem 0.75rem; }
+  #game .mode-list button { padding: 0.75rem; gap: 0.65rem; }
+  #game .mode-list strong::after { display: block; margin: 0.2rem 0; }
+  #game .playtest-section { grid-template-columns: 1fr auto; }
+  #game .playtest-section > div { grid-column: 1 / -1; }
+  #game #playtest-preview { min-width: 0; }
+  #game .mission-facts { grid-template-columns: 1fr; gap: 0.45rem; }
+  #game .mission-facts > div { padding: 0.55rem 0.65rem; }
+  #game .garage-summary { align-items: flex-start; flex-direction: column; gap: 0.45rem; }
+  #game .current-rig { grid-template-columns: 1fr; gap: 0.75rem; }
+  #game .catalog-heading { align-items: flex-start; flex-direction: column; gap: 0.15rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #game .dispatch-incoming { animation: dispatch-arrival 240ms ease-out both; }
+  @keyframes dispatch-arrival {
+    from { opacity: 0; translate: 0 -0.45rem; }
+    to { opacity: 1; translate: 0 0; }
+  }
+}

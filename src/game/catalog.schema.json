@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pine Ridge tow catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "missions", "vehicles", "trucks", "components"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "const": 1 },
+    "missions": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/mission" } },
+    "vehicles": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/vehicle" } },
+    "trucks": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/truck" } },
+    "components": { "type": "array", "items": { "$ref": "#/definitions/component" } }
+  },
+  "definitions": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+    "label": { "type": "string", "minLength": 1 },
+    "positive": { "type": "number", "exclusiveMinimum": 0 },
+    "mission": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "title", "kind", "vehicleId", "pickupId", "dropoffId", "reward"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" }, "title": { "$ref": "#/definitions/label" },
+        "kind": { "const": "roadside-tow" }, "vehicleId": { "$ref": "#/definitions/id" },
+        "preview": { "const": "peril" },
+        "pickupId": { "$ref": "#/definitions/id" }, "dropoffId": { "$ref": "#/definitions/id" },
+        "reward": { "type": "integer", "minimum": 1, "maximum": 1000000 }
+      }
+    },
+    "vehicle": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "massKg", "frontHookM", "halfLengthM", "halfWidthM"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" }, "name": { "$ref": "#/definitions/label" },
+        "massKg": { "$ref": "#/definitions/positive" }, "frontHookM": { "$ref": "#/definitions/positive" },
+        "halfLengthM": { "$ref": "#/definitions/positive" }, "halfWidthM": { "$ref": "#/definitions/positive" }
+      }
+    },
+    "truck": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "price", "description", "hookReachM", "hookAngleDeg", "towPull", "towBrake"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" }, "name": { "$ref": "#/definitions/label" },
+        "price": { "type": "integer", "minimum": 0 }, "description": { "$ref": "#/definitions/label" },
+        "hookReachM": { "$ref": "#/definitions/positive" },
+        "hookAngleDeg": { "type": "number", "exclusiveMinimum": 0, "maximum": 60 },
+        "towPull": { "$ref": "#/definitions/positive" }, "towBrake": { "$ref": "#/definitions/positive" }
+      }
+    },
+    "component": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "name", "price", "description", "effect"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" }, "name": { "$ref": "#/definitions/label" },
+        "price": { "type": "integer", "minimum": 1 }, "description": { "$ref": "#/definitions/label" },
+        "effect": {
+          "type": "object", "additionalProperties": false, "minProperties": 1,
+          "properties": {
+            "hookReachM": { "$ref": "#/definitions/positive" },
+            "hookAngleDeg": { "type": "number", "exclusiveMinimum": 0, "maximum": 15 },
+            "towBrake": { "$ref": "#/definitions/positive" }
+          }
+        }
+      }
+    }
+  }
+}

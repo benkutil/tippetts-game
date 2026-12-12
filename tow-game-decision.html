@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14221d">
+  <title>How should Pine Ridge tune its game?</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 500 15px/1.55 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #f5f3e6;
+      background: #14221d;
+      --soft: #c3ccbd;
+      --gold: #ffd28a;
+      --line: #f2f8d62e;
+      --panel: #1a2c24;
+      --muted-green: #91a98d;
+      --focus: #ffe0a8;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 82% 0%, #31483a 0, transparent 38rem), #14221d; }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    a { color: var(--gold); text-underline-offset: .2em; }
+    a:hover { color: #fff0cf; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .wrap { width: min(1120px, calc(100% - 2rem)); margin: auto; padding: clamp(1.5rem, 5vw, 4.25rem) 0 3rem; }
+    .eyebrow { color: var(--gold); font: 700 .73rem/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .13em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 760px; margin: .7rem 0 .8rem; font-size: clamp(2.1rem, 5.4vw, 4.15rem); line-height: 1.04; letter-spacing: -.045em; }
+    h1 span { color: var(--gold); }
+    .intro { max-width: 760px; color: var(--soft); font-size: 1.08rem; }
+    .intro strong { color: #f5f3e6; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .badge { padding: .35rem .65rem; border: 1px solid var(--line); border-radius: 99px; color: var(--soft); font-size: .75rem; white-space: nowrap; }
+    .section { margin-top: 2.5rem; }
+    .section-head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+    h2 { margin: 0; font-size: clamp(1.25rem, 2.5vw, 1.65rem); letter-spacing: -.02em; }
+    .section-note { margin: .25rem 0 0; color: var(--soft); font-size: .9rem; }
+    .presets { display: flex; flex-wrap: wrap; gap: .55rem; }
+    .preset, .reset { border: 1px solid #f2f8d63b; border-radius: 8px; background: #ffffff08; padding: .55rem .8rem; font-size: .82rem; transition: background .15s, border-color .15s; }
+    .preset:hover, .reset:hover { background: #ffffff13; border-color: var(--gold); }
+    .preset[aria-pressed="true"] { border-color: var(--gold); background: #ffd28a17; color: var(--gold); }
+    .decision-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 1rem; align-items: stretch; }
+    .panel { border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(145deg, #1d3027f2, #172720f2); padding: clamp(1rem, 2.5vw, 1.45rem); box-shadow: 0 14px 38px #00000014; }
+    .weights { display: grid; gap: .1rem; }
+    .weight-row { display: grid; grid-template-columns: minmax(125px, 1fr) minmax(90px, 1.1fr) 2rem; align-items: center; gap: .75rem; min-height: 48px; border-bottom: 1px solid #f2f8d610; }
+    .weight-row:last-child { border: 0; }
+    .weight-row label { font-size: .88rem; }
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    .weight-value { color: var(--gold); text-align: right; font-variant-numeric: tabular-nums; }
+    .scale-note { margin: .8rem 0 0; color: var(--soft); font-size: .78rem; }
+    .ranking { display: flex; flex-direction: column; }
+    .winner-label { color: var(--muted-green); font: 700 .72rem/1.4 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; }
+    .winner-name { margin: .3rem 0 .2rem; font-size: 1.65rem; line-height: 1.2; }
+    .rank-summary { color: var(--soft); font-size: .86rem; }
+    .score-list { display: grid; gap: .7rem; margin: 1.1rem 0; }
+    .score-line { display: grid; grid-template-columns: 6.6rem 1fr 2.6rem; align-items: center; gap: .65rem; font-size: .82rem; }
+    .score-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .track { height: 7px; overflow: hidden; border-radius: 99px; background: #ffffff12; }
+    .bar { height: 100%; width: 0; border-radius: inherit; background: var(--muted-green); transition: width .22s ease; }
+    .score-line.top .bar { background: var(--gold); }
+    .score { color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
+    .reason { border-top: 1px solid var(--line); padding-top: .8rem; margin: auto 0 0; color: var(--soft); font-size: .85rem; }
+    .reason strong { color: #f5f3e6; }
+    .zero-note { display: none; padding: .55rem .65rem; border-radius: 7px; background: #ffd28a12; color: var(--gold); font-size: .8rem; }
+    .zero-note.show { display: block; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: #172720d9; }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td { padding: .85rem 1rem; border-bottom: 1px solid #f2f8d615; text-align: left; vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    thead th { color: var(--soft); font-size: .78rem; font-weight: 650; }
+    thead th:first-child { width: 19%; }
+    tbody th { color: #f5f3e6; font-size: .86rem; font-weight: 650; }
+    td { color: var(--soft); font-size: .82rem; }
+    td strong { color: #f5f3e6; font-weight: 650; }
+    .score-chip { display: inline-block; margin-left: .25rem; color: var(--gold); font: 700 .72rem ui-monospace, monospace; }
+    .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: .85rem; }
+    .option { display: flex; flex-direction: column; padding: 1.15rem; border-radius: 12px; border: 1px solid var(--line); background: #1a2c24d9; }
+    .option .eyebrow { font-size: .66rem; }
+    .option h3 { margin: .45rem 0 .4rem; font-size: 1.08rem; }
+    .option p { margin: 0 0 .8rem; color: var(--soft); font-size: .84rem; }
+    .option .tradeoff { margin-top: auto; padding-top: .75rem; border-top: 1px solid var(--line); color: #f5f3e6; font-size: .79rem; }
+    .sources { padding-left: 1.15rem; color: var(--soft); font-size: .85rem; }
+    .sources li + li { margin-top: .4rem; }
+    footer { margin-top: 2.3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: #aab7a8; font-size: .77rem; }
+    @media (max-width: 760px) {
+      .decision-grid { grid-template-columns: 1fr; }
+      .options { grid-template-columns: 1fr; }
+      .section-head { align-items: start; flex-direction: column; }
+      .topline { align-items: start; }
+    }
+    @media (max-width: 440px) {
+      .wrap { width: min(100% - 1.2rem, 1120px); }
+      .weight-row { grid-template-columns: minmax(105px, 1fr) minmax(72px, 1fr) 1.5rem; gap: .5rem; }
+      .badge { max-width: 9rem; white-space: normal; text-align: right; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <div class="topline"><div class="eyebrow">Pine Ridge · Design decision</div><div class="badge">Prototype-friendly · no backend</div></div>
+      <h1>Where should game balance <span>live?</span></h1>
+      <p class="intro">Choose a source of truth for tow jobs, vehicles, and rewards. <strong>Recommendation for this milestone: schema-validated JSON beside the code.</strong> It keeps the browser build direct and portable, with data changes easy to review in Git; move the source of authoring later if balancing needs demand it.</p>
+    </header>
+
+    <section class="section" aria-labelledby="decision-title">
+      <div class="section-head">
+        <div><h2 id="decision-title">Tune the priorities</h2><p class="section-note">Adjust what matters for your project context. Scores and recommendation recalculate immediately.</p></div>
+        <div class="presets" role="group" aria-label="Priority presets">
+          <button class="preset" type="button" data-preset="browser" aria-pressed="true">Browser prototype</button>
+          <button class="preset" type="button" data-preset="shared" aria-pressed="false">Shared balance</button>
+          <button class="preset" type="button" data-preset="godot" aria-pressed="false">Committed Godot</button>
+          <button class="reset" id="reset" type="button">Reset</button>
+        </div>
+      </div>
+      <div class="decision-grid">
+        <div class="panel">
+          <div class="weights" id="weights">
+            <div class="weight-row"><label for="weight-browser">Browser / Node access</label><input id="weight-browser" type="range" min="0" max="5" step="1" value="5" data-key="browser"><output class="weight-value" for="weight-browser">5</output></div>
+            <div class="weight-row"><label for="weight-bulk">Bulk balancing</label><input id="weight-bulk" type="range" min="0" max="5" step="1" value="1" data-key="bulk"><output class="weight-value" for="weight-bulk">1</output></div>
+            <div class="weight-row"><label for="weight-git">Git review &amp; portability</label><input id="weight-git" type="range" min="0" max="5" step="1" value="5" data-key="git"><output class="weight-value" for="weight-git">5</output></div>
+            <div class="weight-row"><label for="weight-authoring">Non-dev authoring</label><input id="weight-authoring" type="range" min="0" max="5" step="1" value="1" data-key="authoring"><output class="weight-value" for="weight-authoring">1</output></div>
+            <div class="weight-row"><label for="weight-engine">Engine commitment fit</label><input id="weight-engine" type="range" min="0" max="5" step="1" value="3" data-key="engine"><output class="weight-value" for="weight-engine">3</output></div>
+          </div>
+          <p class="scale-note">Priority: 0 = ignore, 1 = minor, 3 = important, 5 = essential. “Engine fit” assumes browser / Node delivery until Godot is a committed target.</p>
+        </div>
+        <aside class="panel ranking" aria-live="polite" aria-atomic="true">
+          <div class="winner-label" id="winner-label">Leading option</div>
+          <h3 class="winner-name" id="winner-name">Schema-validated JSON</h3>
+          <p class="rank-summary" id="rank-summary">Weighted fit · scores out of 100</p>
+          <p class="zero-note" id="zero-note">No priorities selected. Set a weight to rank options; there is no default winner.</p>
+          <div class="score-list" id="score-list" aria-label="Live option scores"></div>
+          <p class="reason" id="reason"></p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="matrix-title">
+      <div class="section-head"><div><h2 id="matrix-title">What these scores assume</h2><p class="section-note">Qualitative fit on a 1–5 scale, not measured performance. Each option has real trade-offs.</p></div></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Priority</th><th scope="col">Schema-validated JSON</th><th scope="col">Sheets → offline JSON</th><th scope="col">Godot Resources</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Browser / Node access</th><td><strong>5</strong><span class="score-chip">Direct</span><br>Load and validate the same checked-in data in browser or Node.</td><td><strong>3</strong><span class="score-chip">Generated</span><br>Game consumes the exported file, not the live sheet.</td><td><strong>1</strong><span class="score-chip">Engine-bound</span><br>Requires a Godot-side path or conversion for the web prototype.</td></tr>
+          <tr><th scope="row">Bulk balancing</th><td><strong>3</strong><span class="score-chip">Okay</span><br>Clear records, but editing many values by hand is less friendly.</td><td><strong>5</strong><span class="score-chip">Strong</span><br>Familiar grid editing; an export/import validation step is required.</td><td><strong>2</strong><span class="score-chip">Limited</span><br>Structured assets work, but batch edits are not a spreadsheet workflow.</td></tr>
+          <tr><th scope="row">Git review &amp; portability</th><td><strong>5</strong><span class="score-chip">Strong</span><br>Text diffs are reviewable, local, and independent of a game engine.</td><td><strong>3</strong><span class="score-chip">Mixed</span><br>Export is reviewable; the sheet itself adds an external source and sync step.</td><td><strong>2</strong><span class="score-chip">Engine-bound</span><br>Native format is portable within Godot, not a general web data format.</td></tr>
+          <tr><th scope="row">Non-dev authoring</th><td><strong>2</strong><span class="score-chip">Low</span><br>JSON and schema errors are less approachable for casual editors.</td><td><strong>4</strong><span class="score-chip">Strong</span><br>Accessible editing, once ownership and export validation are set up.</td><td><strong>5</strong><span class="score-chip">Strong</span><br>Inspector-based fields and editor previews suit engine-side content authors.</td></tr>
+          <tr><th scope="row">Engine commitment fit</th><td><strong>4</strong><span class="score-chip">Web-ready</span><br>Fits the current Vite / Three.js milestone; can still need an adapter later.</td><td><strong>1</strong><span class="score-chip">Pipeline</span><br>Export adds a pipeline in either runtime and does not provide runtime data access.</td><td><strong>5</strong><span class="score-chip">Native</span><br>Best when Godot is the committed engine, with native resource workflows.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="section" aria-labelledby="options-title">
+      <div class="section-head"><div><h2 id="options-title">The three paths</h2><p class="section-note">A sensible progression depends on who edits the data and where the game runs.</p></div></div>
+      <div class="options">
+        <article class="option"><div class="eyebrow">Recommended now</div><h3>JSON + schema</h3><p>Keep canonical data beside code and validate its shape with JSON Schema in development or CI. Straightforward to load in Vite and Node; changes remain local and diffable.</p><p class="tradeoff"><strong>Cost:</strong> content authors edit structured text; validation checks shape, not whether game-design values are fun.</p></article>
+        <article class="option"><div class="eyebrow">When balancing is shared</div><h3>Google Sheets → validated JSON</h3><p>Let designers balance rows in a familiar grid, then export to an offline JSON artifact that the game validates before use. The Sheets API supports batch value reads for an importer.</p><p class="tradeoff"><strong>Cost:</strong> build and maintain export, validation, and sync workflow; the running game should not depend on a live spreadsheet.</p></article>
+        <article class="option"><div class="eyebrow">After engine commitment</div><h3>Godot custom Resources</h3><p>Model content as typed, reusable Resources and author it through the Godot Inspector. This is a strong fit if the project commits to Godot and editor-centric authoring.</p><p class="tradeoff"><strong>Cost:</strong> ties the authoring format to Godot and adds little value while the shipped prototype is Vite / Three.js.</p></article>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="sources-title">
+      <div class="section-head"><div><h2 id="sources-title">References</h2><p class="section-note">Primary documentation for the formats and interfaces discussed.</p></div></div>
+      <ul class="sources">
+        <li><a href="https://json-schema.org/understanding-json-schema/reference/object" target="_blank" rel="noopener noreferrer">JSON Schema: objects</a> — defining and validating structured object data.</li>
+        <li><a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/batchGet" target="_blank" rel="noopener noreferrer">Google Sheets API: values.batchGet</a> — reading multiple ranges in one request.</li>
+        <li><a href="https://docs.godotengine.org/en/stable/tutorials/scripting/resources.html" target="_blank" rel="noopener noreferrer">Godot documentation: Resources</a> — reusable data containers and custom resource classes.</li>
+      </ul>
+    </section>
+    <footer>Decision aid, not a permanent architecture commitment. Keep game data offline and validated at the boundary; revisit when authoring needs or engine direction changes.</footer>
+  </main>
+  <script>
+    (() => {
+      const options = [
+        { id: 'json', name: 'Schema-validated JSON', scores: { browser: 5, bulk: 3, git: 5, authoring: 2, engine: 4 } },
+        { id: 'sheets', name: 'Sheets → offline JSON', scores: { browser: 3, bulk: 5, git: 3, authoring: 4, engine: 1 } },
+        { id: 'godot', name: 'Godot custom Resources', scores: { browser: 1, bulk: 2, git: 2, authoring: 5, engine: 5 } }
+      ];
+      const criteria = ['browser', 'bulk', 'git', 'authoring', 'engine'];
+      const presets = {
+        browser: { browser: 5, bulk: 1, git: 5, authoring: 1, engine: 3 },
+        shared: { browser: 1, bulk: 5, git: 1, authoring: 4, engine: 1 },
+        godot: { browser: 1, bulk: 1, git: 1, authoring: 5, engine: 5 }
+      };
+      const inputs = [...document.querySelectorAll('input[type="range"]')];
+      const scoreList = document.getElementById('score-list');
+      const winnerName = document.getElementById('winner-name');
+      const winnerLabel = document.getElementById('winner-label');
+      const rankSummary = document.getElementById('rank-summary');
+      const reason = document.getElementById('reason');
+      const zeroNote = document.getElementById('zero-note');
+      const presetButtons = [...document.querySelectorAll('.preset')];
+
+      function update() {
+        const weights = Object.fromEntries(inputs.map(input => [input.dataset.key, Number(input.value)]));
+        const totalWeight = criteria.reduce((sum, key) => sum + weights[key], 0);
+        for (const input of inputs) input.nextElementSibling.value = input.value;
+        const ranked = options.map(option => ({
+          ...option,
+          raw: criteria.reduce((sum, key) => sum + weights[key] * option.scores[key], 0),
+          score: totalWeight ? criteria.reduce((sum, key) => sum + weights[key] * option.scores[key], 0) / (5 * totalWeight) * 100 : 0
+        })).sort((a, b) => b.raw - a.raw);
+        scoreList.replaceChildren();
+        for (const item of ranked) {
+          const line = document.createElement('div');
+          line.className = `score-line${totalWeight && item.raw === ranked[0].raw ? ' top' : ''}`;
+          const name = document.createElement('span');
+          name.className = 'score-name';
+          name.textContent = item.name;
+          const track = document.createElement('span');
+          track.className = 'track';
+          track.setAttribute('aria-hidden', 'true');
+          const bar = document.createElement('span');
+          bar.className = 'bar';
+          bar.style.width = `${item.score}%`;
+          track.append(bar);
+          const score = document.createElement('span');
+          score.className = 'score';
+          score.textContent = totalWeight ? `${Math.round(item.score)} / 100` : '—';
+          line.append(name, track, score);
+          scoreList.append(line);
+        }
+        if (!totalWeight) {
+          winnerLabel.textContent = 'No ranking';
+          winnerName.textContent = 'No priorities selected';
+          rankSummary.textContent = 'Choose at least one priority to compare options.';
+          reason.textContent = 'With every weight at zero, the worksheet does not invent a winner.';
+          zeroNote.classList.add('show');
+        } else {
+          const tied = ranked.filter(item => item.raw === ranked[0].raw);
+          const winner = ranked[0];
+          const selected = criteria.filter(key => weights[key] > 0);
+          winnerLabel.textContent = tied.length > 1 ? 'Tie for the lead' : 'Leading option';
+          winnerName.textContent = tied.length > 1 ? tied.map(item => item.name).join(' · ') : winner.name;
+          rankSummary.textContent = `Weighted fit · ${Math.round(winner.score)} / 100${tied.length > 1 ? ` · ${tied.length} options tied` : ''}`;
+          const topFacts = selected.map(key => ({ key, contribution: weights[key] * winner.scores[key], label: document.querySelector(`label[for="weight-${key}"]`).textContent })).sort((a, b) => b.contribution - a.contribution).slice(0, 2);
+          reason.innerHTML = tied.length > 1
+            ? `<strong>Why:</strong> the leading options have the same weighted fit across the selected priorities. Adjust weights to express what matters most.`
+            : `<strong>Why:</strong> ${topFacts.map(fact => `${fact.label} (${winner.scores[fact.key]}/5)`).join(' and ')} contribute most to this result. Scores reflect the qualitative assumptions in the matrix, not a benchmark.`;
+          zeroNote.classList.remove('show');
+        }
+      }
+      function setPreset(key) {
+        const weights = presets[key];
+        for (const input of inputs) input.value = weights[input.dataset.key];
+        presetButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.preset === key)));
+        update();
+      }
+      inputs.forEach(input => input.addEventListener('input', () => {
+        presetButtons.forEach(button => button.setAttribute('aria-pressed', 'false'));
+        update();
+      }));
+      presetButtons.forEach(button => button.addEventListener('click', () => setPreset(button.dataset.preset)));
+      document.getElementById('reset').addEventListener('click', () => {
+        inputs.forEach(input => input.value = 0);
+        presetButtons.forEach(button => button.setAttribute('aria-pressed', 'false'));
+        update();
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>

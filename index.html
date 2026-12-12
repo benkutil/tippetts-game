@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#14221d" />
+    <title>Pine Ridge · Roadside Recovery</title>
+    <script type="module" crossorigin src="/tippetts-game/assets/index-sO15xDqh.js"></script>
+    <link rel="stylesheet" crossorigin href="/tippetts-game/assets/index-ChIsuF26.css">
+  </head>
+  <body>
+    <main id="game" aria-label="Pine Ridge tow-truck game">
+      <canvas id="scene" aria-label="3D view of the Pine Ridge recovery district"></canvas>
+      <header class="masthead">
+        <div class="brand">
+          <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M5 30 17 11l6 10 4-6 8 15H5Z M13 18l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <div><p class="eyebrow">ROADSIDE RECOVERY</p><h1>Pine Ridge</h1></div>
+        </div>
+        <div class="header-actions">
+          <nav class="service-buttons" aria-label="Field services">
+            <button id="modes-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="M" aria-label="Play modes">
+              <span id="mode-name">Missions</span> <kbd>M</kbd>
+              <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+            <button id="dispatch-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="J" disabled>Dispatch <kbd>J</kbd></button>
+            <button id="garage-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="G" disabled>Garage <kbd>G</kbd></button>
+          </nav>
+          <div class="views" role="group" aria-label="Camera view">
+            <button type="button" data-camera="chase" aria-pressed="true" aria-keyshortcuts="C">Chase</button>
+            <button type="button" data-camera="cab" aria-pressed="false" aria-keyshortcuts="C">Cab</button>
+          </div>
+        </div>
+      </header>
+      <aside id="dispatch-incoming" class="dispatch-incoming" aria-labelledby="dispatch-call-title" aria-live="polite" hidden>
+        <div class="incoming-copy">
+          <p class="eyebrow">INCOMING DISPATCH</p>
+          <h2 id="dispatch-call-title"></h2>
+          <p id="dispatch-call-summary"></p>
+        </div>
+        <div class="incoming-actions">
+          <span id="dispatch-call-reward" class="call-reward"></span>
+          <button id="dispatch-call-open" type="button" aria-haspopup="dialog" aria-keyshortcuts="J">Open call <kbd>J</kbd></button>
+        </div>
+      </aside>
+      <section id="mission-hud" class="mission-hud panel" aria-label="Mission objective" aria-live="polite" hidden>
+        <div class="mission-heading">
+          <p class="eyebrow">FIELD OBJECTIVE</p>
+          <h2 id="mission-title"></h2>
+        </div>
+        <p id="mission-guidance"></p>
+        <section id="peril-readout" class="peril-readout" aria-label="Peril mission conditions" aria-live="off" hidden>
+          <p id="peril-condition"></p>
+          <p id="peril-fuel"></p>
+          <p id="peril-warning" class="peril-warning" hidden></p>
+          <div id="peril-receipt" class="peril-receipt" hidden aria-label="Last delivery receipt">
+            <strong>Last delivery</strong>
+            <span id="peril-receipt-gross"></span>
+            <span id="peril-receipt-damage"></span>
+            <span id="peril-receipt-fuel-cost"></span>
+            <span id="peril-receipt-net"></span>
+          </div>
+        </section>
+        <p id="mission-interaction" class="mission-interaction" hidden></p>
+      </section>
+      <section id="practice-hud" class="mission-hud panel" aria-label="Skills Practice" hidden>
+        <div class="activity-heading">
+          <label class="eyebrow" for="drill-select" id="drill-number">DRILL</label>
+          <select id="drill-select" aria-label="Practice drill"></select>
+        </div>
+        <p id="drill-guidance"></p>
+        <p id="drill-feedback" class="mission-interaction"></p>
+        <div class="drill-actions" hidden>
+          <button type="button" id="drill-retry">Try again</button>
+          <button type="button" id="drill-next"></button>
+        </div>
+      </section>
+      <section id="free-hud" class="mission-hud panel" aria-label="Free Play" hidden>
+        <div class="free-options">
+          <label><span class="eyebrow">TEST DRIVE</span><select id="free-truck"></select></label>
+          <label><span class="eyebrow">TOW LOAD</span>
+            <select id="free-load">
+              <option value="">Drive solo</option>
+              <option value="parked" hidden disabled>Parked</option>
+            </select>
+          </label>
+        </div>
+        <p id="free-guidance"></p>
+      </section>
+      <div id="notice" class="notice" hidden role="status"></div>
+      <div class="rotate-hint">Turn your phone sideways to drive</div>
+      <div class="touch-drive" role="group" aria-label="Driving controls">
+        <div class="steering">
+          <button type="button" data-drive="KeyA" aria-label="Steer left">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m20 6-10 10 10 10"/></svg>
+          </button>
+          <button type="button" data-drive="KeyD" aria-label="Steer right">
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 6 10 10-10 10"/></svg>
+          </button>
+        </div>
+        <div class="pedals">
+          <button type="button" data-drive="KeyS">Reverse</button>
+          <button type="button" data-drive="Space">Brake</button>
+          <button type="button" data-drive="KeyW">Gas</button>
+        </div>
+      </div>
+      <footer class="dashboard">
+        <section class="telemetry panel" aria-label="Truck telemetry">
+          <p class="eyebrow">GROUND SPEED</p>
+          <div class="speed"><span id="speed">00</span><span class="unit">km/h</span></div>
+          <div class="surface" id="surface">ON ROAD</div>
+          <span id="fps" hidden></span>
+          <div class="campaign-readout" role="group" aria-label="Campaign status and wallet">
+            <span id="campaign-status">No active job</span>
+            <span id="campaign-wallet">Wallet $0</span>
+          </div>
+        </section>
+        <div class="help" aria-label="Truck actions">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive</span>
+          <span><kbd>Space</kbd> Brake</span>
+          <span><kbd>C</kbd> View</span>
+          <button id="interaction-action" type="button" aria-keyshortcuts="E" disabled><kbd>E</kbd><span id="interaction-label">Hook / unload</span></button>
+          <span class="mission-key"><kbd>J</kbd> Dispatch</span>
+          <span class="mission-key"><kbd>G</kbd> Garage</span>
+          <button id="reset" type="button" aria-keyshortcuts="R"><kbd>R</kbd> <span id="reset-label">Reset</span></button>
+        </div>
+        <section class="navigator panel" aria-label="Route map">
+          <div class="map-header"><span class="eyebrow">HAUL ROUTE</span><span class="north">↑ N</span></div>
+          <svg id="map" role="img" aria-label="Map of the haul route and truck position">
+            <path id="map-road" />
+            <rect x="-8" y="-5" width="16" height="10" rx="1" class="map-depot" />
+            <circle id="map-spawn" r="2.5" />
+            <path id="map-truck" d="M0 6 -4 -4 0 -2 4 -4Z" />
+          </svg>
+        </section>
+      </footer>
+      <dialog id="modes-dialog" class="dispatch-dialog" aria-labelledby="modes-title">
+        <div class="dialog-content">
+          <header class="dialog-header">
+            <div>
+              <p class="eyebrow">PINE RIDGE / PLAY MODES</p>
+              <h2 id="modes-title">Choose your drive</h2>
+            </div>
+            <button id="modes-close" class="dialog-close" type="button" aria-label="Close play modes">Close <span aria-hidden="true">×</span></button>
+          </header>
+          <div class="mode-list">
+            <button type="button" data-mode="missions">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 6H5v23h22V6h-5M11 3h10v6H11zM10 16l4 4 8-8M11 24h10"/></svg>
+              <span><strong>Missions</strong>Answer calls, earn cash and upgrade your fleet.</span>
+            </button>
+            <button type="button" data-mode="practice">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28h26v-4H3zM7 24l7-21h4l7 21M12 10h8M9 18h14"/></svg>
+              <span><strong>Skills Practice</strong>Try short drills for stopping, hooking up and delivering a car.</span>
+            </button>
+            <button type="button" data-mode="free">
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 28 11 4m10 0 8 24M16 4v4m0 5v5m0 5v5"/></svg>
+              <span><strong>Free Play</strong>Test any truck, drive solo or tow a vehicle anywhere.</span>
+            </button>
+          </div>
+          <p class="mode-note">Your mission pauses while you play other modes. Only Missions changes your wallet and fleet.</p>
+          <label class="performance-option"><input type="checkbox" id="show-fps" /> Show frames per second</label>
+        </div>
+      </dialog>
+      <dialog id="dispatch-dialog" class="dispatch-dialog" aria-labelledby="dispatch-dialog-title">
+        <div class="dialog-content">
+          <header class="dialog-header">
+            <div>
+              <p class="eyebrow">DISPATCH / RECOVERY REQUEST</p>
+              <h2 id="dispatch-dialog-title">Incoming call</h2>
+            </div>
+            <button id="dispatch-close" class="dialog-close" type="button" aria-label="Close dispatch">Close <span aria-hidden="true">×</span></button>
+          </header>
+          <p id="dispatch-dialog-summary" class="dialog-lead"></p>
+          <p id="dispatch-peril-briefing" class="peril-briefing" hidden></p>
+          <dl class="mission-facts">
+            <div><dt>VEHICLE</dt><dd id="dispatch-vehicle"></dd></div>
+            <div><dt>PICKUP</dt><dd id="dispatch-pickup"></dd></div>
+            <div><dt>REWARD</dt><dd id="dispatch-reward"></dd></div>
+          </dl>
+          <p id="dispatch-dialog-status" class="dialog-status" role="status"></p>
+          <p id="dispatch-reset-note" class="dispatch-reset-note">Reset returns you to the depot and abandons an active job. Your wallet is preserved.</p>
+          <div class="dialog-actions">
+            <button id="mission-accept" class="button-primary" type="button">Accept call</button>
+            <button id="dispatch-dialog-close" class="button-secondary" type="button">Close</button>
+          </div>
+        </div>
+      </dialog>
+      <dialog id="garage-dialog" class="dispatch-dialog garage-dialog" aria-labelledby="garage-title">
+        <div class="dialog-content">
+          <header class="dialog-header">
+            <div>
+              <p class="eyebrow">PINE RIDGE / HOME BASE</p>
+              <h2 id="garage-title">Garage</h2>
+            </div>
+            <button id="garage-close" class="dialog-close" type="button" aria-label="Close garage">Close <span aria-hidden="true">×</span></button>
+          </header>
+          <div class="garage-summary">
+            <p id="garage-intro" class="dialog-lead">Your rig and recovery equipment.</p>
+            <p class="garage-wallet"><span>WALLET</span><strong id="garage-wallet">$0</strong></p>
+          </div>
+          <p id="garage-availability" class="garage-availability" role="status">Garage available when parked at the depot with no active job.</p>
+          <section class="playtest-section" aria-labelledby="playtest-heading">
+            <div>
+              <h3 id="playtest-heading">Playtest</h3>
+              <p id="playtest-help">Preview mode is stored on this device only and takes effect at the depot.</p>
+            </div>
+            <label for="playtest-preview">Preview</label>
+            <select id="playtest-preview" aria-describedby="playtest-help">
+              <option value="off">Off / standard calls</option>
+              <option value="peril">Peril / stranded SUV</option>
+            </select>
+            <p id="playtest-error" role="status"></p>
+          </section>
+          <section class="current-rig" aria-label="Current truck and installed components">
+            <div>
+              <p class="eyebrow">CURRENT RIG</p>
+              <h3 id="garage-truck-name">Starter truck</h3>
+            </div>
+            <div>
+              <p class="eyebrow">INSTALLED COMPONENTS</p>
+              <p id="garage-installed-components">Standard equipment</p>
+            </div>
+          </section>
+          <div class="garage-catalog">
+            <section aria-labelledby="garage-trucks-heading">
+              <div class="catalog-heading"><h3 id="garage-trucks-heading">Trucks</h3><span>Purchase or switch rigs</span></div>
+              <div id="garage-trucks" class="catalog-grid"></div>
+            </section>
+            <section aria-labelledby="garage-components-heading">
+              <div class="catalog-heading"><h3 id="garage-components-heading">Components</h3><span>Upgrade your recovery setup</span></div>
+              <div id="garage-components" class="catalog-grid"></div>
+            </section>
+          </div>
+        </div>
+      </dialog>
+    </main>
+  </body>
+</html>
